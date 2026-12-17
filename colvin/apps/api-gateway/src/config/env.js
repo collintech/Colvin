@@ -53,6 +53,7 @@ const schema = z.object({
     .regex(/^[a-zA-Z0-9_-]{1,64}$/)
     .default('default'),
   INTERNAL_API_KEY: z.string().min(24),
+  VIN_DECODE_TOTAL_CAP: z.coerce.number().int().min(0).max(2147483647).optional(),
   VIN_DECODER_URL: z.string().url(),
   HISTORY_SERVICE_URL: z.string().url(),
   LOG_LEVEL: z.string().default('info'),

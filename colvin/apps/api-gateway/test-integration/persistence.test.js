@@ -6,6 +6,7 @@ import Redis from 'ioredis';
 import pg from 'pg';
 
 import { withTransaction } from '../src/database/transaction.js';
+import { withDecodeBudget } from '../src/services/vin-decode-budget.js';
 
 const { Pool } = pg;
 const databaseUrl = process.env.INTEGRATION_DATABASE_URL;
@@ -58,6 +59,7 @@ test('database migrations and core tables are present', async () => {
       '007_history_evidence_layer.sql',
       '008_provider_operations.sql',
       '009_refresh_family_deadline.sql',
+      '010_vin_decode_budget.sql',
     ],
   );
 
@@ -185,5 +187,21 @@ return {count, redis.call('TTL', KEYS[1])}
     assert.ok(Number(second[1]) > 0 && Number(second[1]) <= 60);
   } finally {
     await redis.del(key);
+  }
+});
+
+test('concurrent requests share the same database decode cap', async () => {
+  let calls = 0;
+  const decode = withDecodeBudget(async () => ++calls, pool.query.bind(pool), 2);
+
+  try {
+    const results = await Promise.allSettled(Array.from({ length: 6 }, () => decode('sample')));
+    assert.equal(calls, 2);
+    assert.equal(results.filter((result) => result.status === 'fulfilled').length, 2);
+    for (const result of results.filter((entry) => entry.status === 'rejected')) {
+      assert.equal(result.reason.code, 'VIN_LIVE_DECODE_UNAVAILABLE');
+    }
+  } finally {
+    await pool.query('UPDATE vin_decode_budget SET attempts = 0 WHERE singleton');
   }
 });
