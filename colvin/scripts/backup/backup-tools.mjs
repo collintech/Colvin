@@ -24,6 +24,7 @@ const tables = [
   'users',
   'vehicle_history_records',
   'vehicles',
+  'vin_decode_budget',
 ];
 const read = (filename) =>
   fs.readFileSync(path.join(directory, filename), 'utf8').replace(/\r\n/g, '\n');
