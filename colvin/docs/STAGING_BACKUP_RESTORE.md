@@ -80,7 +80,7 @@ The raw dump exists briefly in a private `/tmp/colvin-export.*` directory **outs
 
 ## Verification and failure handling
 
-`pg_restore` uses `--exit-on-error --no-owner --no-acl` into a newly initialized **local** database. The verifier compares the nine migration filenames/checksums to this release checkout, all 11 expected public tables, column definitions, constraints, valid/ready indexes, extensions and every table's aggregate row count from the dump snapshot. Raw rows, password hashes, refresh tokens, reset tokens and database connection strings are never printed. Normalizing Windows checkout CRLF to repository LF keeps migration checksum verification consistent.
+`pg_restore` uses `--exit-on-error --no-owner --no-acl` into a newly initialized **local** database. The verifier compares the migration filenames/checksums to the matching release checkout, all expected public tables, column definitions, constraints, valid/ready indexes, extensions and every table's aggregate row count from the dump snapshot. Raw rows, password hashes, refresh tokens, reset tokens and database connection strings are never printed. Normalizing Windows checkout CRLF to repository LF keeps migration checksum verification consistent.
 
 A single-database logical dump does not recreate cluster-wide roles, Railway configuration, CA material or secrets. This drill deliberately restores under a separate local role and does not test production role/ACL recovery. Concurrent sequence increments are not a transactional row snapshot; schema migrations must remain paused during export. This is not PITR or a whole-cluster disaster-recovery acceptance.
 

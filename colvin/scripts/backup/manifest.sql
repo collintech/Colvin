@@ -15,7 +15,8 @@ SELECT jsonb_build_object(
     'history_provider_checks', (SELECT count(*)::text FROM public.history_provider_checks),
     'provider_usage_daily', (SELECT count(*)::text FROM public.provider_usage_daily),
     'provider_runtime_state', (SELECT count(*)::text FROM public.provider_runtime_state),
-    'schema_migrations', (SELECT count(*)::text FROM public.schema_migrations)
+    'schema_migrations', (SELECT count(*)::text FROM public.schema_migrations),
+    'vin_decode_budget', (SELECT count(*)::text FROM public.vin_decode_budget)
   ),
   'schema', jsonb_build_object(
     'tables', (SELECT jsonb_agg(c.relname ORDER BY c.relname) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p')),

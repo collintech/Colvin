@@ -1,11 +1,15 @@
 import { AppError } from '../errors/AppError.js';
 import { decodedVehicleSchema } from '../contracts/internal.schemas.js';
 import { env } from '../config/env.js';
+import { query } from '../database/postgres.js';
+import { withDecodeBudget } from '../services/vin-decode-budget.js';
 import { createInternalClient } from './internalClient.js';
 
 const client = createInternalClient(env.VIN_DECODER_URL);
 
-export async function decodeVin(vin) {
+export const decodeVin = withDecodeBudget(requestDecode, query, env.VIN_DECODE_TOTAL_CAP);
+
+async function requestDecode(vin) {
   const response = await client.post('/v1/decode', { vin });
 
   if (response.status !== 200) {
