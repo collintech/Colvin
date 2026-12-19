@@ -12,6 +12,12 @@ export default function DashboardPage() {
     },
     onSuccess: setReport,
   });
+  const lookupError = mutation.error?.response?.data?.error;
+  const errorMessage =
+    lookupError?.code === 'VIN_LIVE_DECODE_UNAVAILABLE'
+      ? 'Live VIN decoding is temporarily unavailable. You can still look up previously saved vehicles.'
+      : lookupError?.message || 'Lookup failed';
+
   return (
     <>
       <section className="hero">
@@ -20,7 +26,9 @@ export default function DashboardPage() {
       </section>
       <VinSearchForm busy={mutation.isPending} onSearch={(vin) => mutation.mutate(vin)} />
       {mutation.error && (
-        <p className="error">{mutation.error.response?.data?.error?.message || 'Lookup failed'}</p>
+        <p className="error" role="alert">
+          {errorMessage}
+        </p>
       )}
       <VehicleResult report={report} />
     </>
